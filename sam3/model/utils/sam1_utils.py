@@ -13,6 +13,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torchvision.transforms import Normalize, Resize, ToTensor
 
+from sam3.model.jit_compat import jit_script
+
 
 # Adapted from https://github.com/facebookresearch/sam2/blob/main/sam2/utils/transforms.py
 class SAM2Transforms(nn.Module):
@@ -30,7 +32,7 @@ class SAM2Transforms(nn.Module):
         self.mean = [0.5, 0.5, 0.5]
         self.std = [0.5, 0.5, 0.5]
         self.to_tensor = ToTensor()
-        self.transforms = torch.jit.script(
+        self.transforms = jit_script(
             nn.Sequential(
                 Resize((self.resolution, self.resolution)),
                 Normalize(self.mean, self.std),

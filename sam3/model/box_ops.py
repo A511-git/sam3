@@ -9,6 +9,8 @@ from typing import Tuple
 
 import torch
 
+from .jit_compat import jit_script
+
 
 def box_cxcywh_to_xyxy(x):
     x_c, y_c, w, h = x.unbind(-1)
@@ -144,7 +146,7 @@ def generalized_box_iou(boxes1, boxes2):
     return iou - (area - union) / area
 
 
-@torch.jit.script
+@jit_script
 def fast_diag_generalized_box_iou(boxes1, boxes2):
     assert len(boxes1) == len(boxes2)
     box1_xy = boxes1[:, 2:]
@@ -171,7 +173,7 @@ def fast_diag_generalized_box_iou(boxes1, boxes2):
     return iou - (tot_area - union) / tot_area
 
 
-@torch.jit.script
+@jit_script
 def fast_diag_box_iou(boxes1, boxes2):
     assert len(boxes1) == len(boxes2)
     box1_xy = boxes1[:, 2:]

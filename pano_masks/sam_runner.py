@@ -104,6 +104,7 @@ def load_sam_model(config: PanoMaskConfig) -> Tuple[Any, Any]:
         os.environ["HUGGING_FACE_HUB_TOKEN"] = hf_token
 
     device = "cuda" if (torch.cuda.is_available() and config.device != "cpu") else "cpu"
+    print(f"Using torch {torch.__version__} on {device}")
     model = build_sam3_image_model(
         device=device,
         eval_mode=True,
