@@ -1,0 +1,63 @@
+# Panorama SAM 3 mask generation
+
+pipeline:
+  hf_key: ""
+  recursive: false
+  overwrite: false
+
+sam:
+  version: "sam3.1"          # sam3 or sam3.1
+  device: "cuda"
+  dtype: "bfloat16"          # bfloat16, float16, or float32
+  threshold: 0.40
+  mask_dilate: 15
+  prompts:
+    - "sofa"
+    - "couch"
+    - "chair"
+    - "armchair"
+    - "table"
+    - "coffee table"
+    - "bed"
+    - "nightstand"
+    - "desk"
+    - "cabinet"
+    - "wardrobe"
+    - "bookshelf"
+    - "tv stand"
+    - "dresser"
+    - "rug"
+    - "lamp"
+    - "television"
+    - "mirror"
+    - "picture frame"
+    - "curtain"
+    - "luggage rack"
+    - "trash can"
+    - "telephone"
+    - "sconce"
+    - "pillow"
+    - "kettle"
+    - "tray"
+    - "bottle"
+    - "book"
+    - "flyers"
+    - "bucket"
+    - "dustbin"
+    - "cups"
+    - "mugs"
+    - "spoons"
+    - "forks"
+    - "knives"
+    - "glasses"
+    - "towel"
+    - "fan"
+    - "air conditioner"
+    - "AC"
+    - "ceiling fan"
+    - "headboard"
+    - "bed frame"
+  skip_prompts: []
+
+geometry:
+  pad_ratio: 0.20
