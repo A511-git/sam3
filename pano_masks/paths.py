@@ -14,11 +14,9 @@ class JobPaths:
     image_path: Path
     output_dir: Path
     masks_dir: Path
-    intermediate_dir: Path
 
     def ensure_directories(self) -> None:
         self.masks_dir.mkdir(parents=True, exist_ok=True)
-        self.intermediate_dir.mkdir(parents=True, exist_ok=True)
 
 
 def discover_jobs(
@@ -46,7 +44,6 @@ def discover_jobs(
             image_path=input_path,
             output_dir=job_dir,
             masks_dir=job_dir / "masks",
-            intermediate_dir=job_dir / "intermediate_outputs",
         )
         job.ensure_directories()
         jobs.append(job)
@@ -71,7 +68,6 @@ def discover_jobs(
             image_path=img_path,
             output_dir=job_dir,
             masks_dir=job_dir / "masks",
-            intermediate_dir=job_dir / "intermediate_outputs",
         )
         job.ensure_directories()
         jobs.append(job)

@@ -200,10 +200,6 @@ def run_pano_mask_job(
     image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
 
     prepared, meta = prepare_pano_for_sam(image_rgb, pad_ratio=config.pad_ratio)
-    cv2.imwrite(
-        str(job.intermediate_dir / "rolled_padded_image.png"),
-        cv2.cvtColor(prepared, cv2.COLOR_RGB2BGR),
-    )
 
     device = getattr(processor, "device", config.device)
     with inference_autocast(device, config.dtype):

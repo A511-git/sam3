@@ -161,7 +161,6 @@ class TestPanoMaskSaves(unittest.TestCase):
                 image_path=image_path,
                 output_dir=tmp_path / "room",
                 masks_dir=tmp_path / "room" / "masks",
-                intermediate_dir=tmp_path / "room" / "intermediate_outputs",
             )
             job.ensure_directories()
 
@@ -179,9 +178,7 @@ class TestPanoMaskSaves(unittest.TestCase):
             self.assertTrue((job.masks_dir / "bed.png").exists())
             self.assertTrue((job.masks_dir / "coffee_table.png").exists())
             self.assertTrue((job.masks_dir / "final_mask.png").exists())
-            self.assertTrue(
-                (job.intermediate_dir / "rolled_padded_image.png").exists()
-            )
+            self.assertFalse((job.output_dir / "intermediate_outputs").exists())
 
             saved_chair = cv2.imread(str(job.masks_dir / "chair.png"), cv2.IMREAD_GRAYSCALE)
             saved_bed = cv2.imread(str(job.masks_dir / "bed.png"), cv2.IMREAD_GRAYSCALE)
