@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from pano_masks.cli import build_arg_parser, split_prompt_values
 from pano_masks.config import PanoMaskConfig
 from pano_masks.geometry import (
     compute_pad_width,
@@ -72,6 +73,26 @@ class MockSamProcessor:
 
     def reset_all_prompts(self, state: dict):
         state.pop("masks", None)
+
+
+class TestPanoCli(unittest.TestCase):
+    def test_split_prompt_values_handles_repeat_and_commas(self):
+        self.assertEqual(
+            split_prompt_values(["floor, walls", "ceiling"]),
+            ["floor", "walls", "ceiling"],
+        )
+        self.assertIsNone(split_prompt_values(None))
+
+    def test_cli_accepts_runtime_prompts(self):
+        parser = build_arg_parser()
+        args = parser.parse_args(
+            ["--input", "./panos", "--prompt", "chair", "--prompt", "bed, table"]
+        )
+        self.assertEqual(args.input, "./panos")
+        self.assertEqual(
+            split_prompt_values(args.prompt),
+            ["chair", "bed", "table"],
+        )
 
 
 class TestPanoGeometry(unittest.TestCase):

@@ -1,8 +1,10 @@
 """Run panorama SAM 3 mask generation.
 
 Usage:
+    python scripts/run_pano_masks.py
     python scripts/run_pano_masks.py --input ./panos --output ./output
-    python scripts/run_pano_masks.py --input ./room.png --output ./output --dtype float16
+    python scripts/run_pano_masks.py --input ./room.png --output ./output --prompt floor --prompt walls
+    python scripts/run_pano_masks.py --input ./room.png --prompt "floor,walls,ceiling" --dtype float16
 """
 
 import sys

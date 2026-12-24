@@ -1,18 +1,66 @@
 """CLI for panorama SAM 3 mask generation."""
 
 import argparse
-from typing import Optional, Sequence
+import sys
+from typing import List, Optional, Sequence
 
 from .config import load_config
 from .paths import discover_jobs
 from .sam_runner import load_sam_model, run_pano_mask_job, unload_sam_model
 
 
+def split_prompt_values(values: Optional[Sequence[str]]) -> Optional[List[str]]:
+    """Flatten repeated and comma-separated prompt flags into a list."""
+    if not values:
+        return None
+    prompts: List[str] = []
+    for value in values:
+        prompts.extend(part.strip() for part in value.split(",") if part.strip())
+    return prompts or None
+
+
+def ask(label: str, default: Optional[str] = None) -> str:
+    suffix = f" [{default}]" if default else ""
+    raw = input(f"{label}{suffix}: ").strip()
+    if raw:
+        return raw
+    if default is not None:
+        return default
+    return ""
+
+
+def prompt_for_missing_args(
+    args: argparse.Namespace, default_prompts: Sequence[str]
+) -> argparse.Namespace:
+    """Ask for input, output, and prompts when --input was not passed."""
+    if args.input:
+        return args
+
+    if not sys.stdin.isatty():
+        raise SystemExit("error: --input is required when stdin is not a terminal.")
+
+    print("Panorama mask CLI. Press Enter to keep a default.")
+    while not args.input:
+        args.input = ask("Input panorama file or directory")
+        if not args.input:
+            print("Input is required.")
+
+    if args.output is None:
+        args.output = ask("Output directory", "./output")
+
+    if args.prompt is None:
+        default_prompt_text = ", ".join(default_prompts)
+        prompt_text = ask("Prompts (comma-separated)", default_prompt_text)
+        args.prompt = [prompt_text] if prompt_text else None
+
+    return args
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Generate SAM 3 furniture masks for 360 panoramas."
     )
-    parser.add_argument("--input", "-i", required=True, help="Panorama file or directory.")
+    parser.add_argument("--input", "-i", default=None, help="Panorama file or directory.")
     parser.add_argument("--output", "-o", default=None, help="Output root directory.")
     parser.add_argument(
         "--config",
@@ -35,6 +83,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mask-dilate", type=int, default=None)
     parser.add_argument("--pad-ratio", type=float, default=None)
     parser.add_argument(
+        "--prompt",
+        "-p",
+        action="append",
+        default=None,
+        help="Text prompt. Repeat or pass comma-separated values. Overrides YAML prompts.",
+    )
+    parser.add_argument(
         "--skip-prompt",
         action="append",
         default=None,
@@ -46,6 +101,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[Sequence[str]] = None) -> None:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
+
+    yaml_config = load_config(config_path=args.config)
+    args = prompt_for_missing_args(args, yaml_config.prompts)
 
     overrides = {
         "input": args.input,
@@ -59,7 +117,8 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         "threshold": args.threshold,
         "mask_dilate": args.mask_dilate,
         "pad_ratio": args.pad_ratio,
-        "skip_prompts": args.skip_prompt,
+        "prompts": split_prompt_values(args.prompt),
+        "skip_prompts": split_prompt_values(args.skip_prompt),
     }
     config = load_config(config_path=args.config, overrides=overrides)
 
